@@ -17,7 +17,7 @@ window.EXAMS = [
  perf:'Seuils (communautaire) : leucocyturie ≥ 10⁴/mL ; bactériurie ≥ 10³ UFC/mL (E. coli, S. saprophyticus), ≥ 10⁴ (autres, homme : ≥ 10³). <b>Sur dispositif endo-urinaire : seuil ≥ 10⁵ UFC/mL</b>, leucocyturie non interprétable, bandelette non recommandée (SF2H/SPILF 2015).',
  fp:'Contamination (prélèvement dans le sac, flore polymicrobienne), colonisation (bactériurie asymptomatique).',
  fn:'Antibiothérapie préalable, obstacle complet.',
- usage:'Sur sonde : prélèvement au site dédié après désinfection ; changer la sonde avant antibiothérapie et prélever sur la nouvelle. Ne pas réaliser d\'ECBU de dépistage ni de contrôle systématique.', refs:['spilf_iuas15']},
+ usage:'Sur sonde : prélèvement au site dédié après désinfection ; ne pas changer la sonde pour prélever (SF2H/SPILF 2015, D-III). Ne pas réaliser d\'ECBU de dépistage ni de contrôle systématique.', refs:['spilf_iuas15']},
 {id:'resp', cat:'Microbiologie', name:'Prélèvements respiratoires distaux (AT, mini-LBA, LBA, PDP)',
  princ:'Cultures quantitatives pour distinguer colonisation et infection.',
  perf:'Seuils : <b>aspiration trachéale ≥ 10⁵–10⁶ UFC/mL</b> ; <b>LBA/mini-LBA ≥ 10⁴</b> ; <b>brosse/PDP ≥ 10³</b>. Approche invasive vs non invasive : pas de différence de mortalité ; l\'examen direct (Gram) oriente le traitement probabiliste.',

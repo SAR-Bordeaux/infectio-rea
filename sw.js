@@ -2,9 +2,9 @@
    Réseau d'abord (contenu toujours à jour quand le réseau répond), cache en secours.
    Ne touche qu'aux caches de cette appli (préfixe infectio-rea-). */
 const APP = 'infectio-rea';
-const CACHE = APP + '-97873c7-off1';
+const CACHE = APP + '-06ee698-off1';
 const SCOPE = new URL(self.registration.scope).pathname;
-const PRECACHE = ["", "apple-touch-icon.png", "chu-bordeaux.jpg", "favicon-32.png", "icon-192.png", "icon-512.png", "index.html", "js/abp.js", "js/annexe.js", "js/app.js", "js/bio.js", "js/drugs_ab.js", "js/drugs_af_av.js", "js/engine.js", "js/epifr.js", "js/exams.js", "js/fdr.js", "js/germs.js", "js/glossary.js", "js/hier.js", "js/hygiene.js", "js/nar.js", "js/ocr.js", "js/patho.js", "js/pays.js", "js/pharmaco.js", "js/refs.js", "js/surv.js", "js/vaccins.js", "manifest.webmanifest"];
+const PRECACHE = ["", "apple-touch-icon.png", "chu-bordeaux.jpg", "favicon-32.png", "icon-192.png", "icon-512.png", "index.html", "js/abp.js", "js/annexe.js", "js/app.js", "js/bio.js", "js/drugs_ab.js", "js/drugs_af_av.js", "js/engine.js", "js/epifr.js", "js/eucast.js", "js/exams.js", "js/fdr.js", "js/germs.js", "js/glossary.js", "js/hier.js", "js/hygiene.js", "js/nar.js", "js/ocr.js", "js/patho.js", "js/pays.js", "js/pharmaco.js", "js/refs.js", "js/surv.js", "js/vaccins.js", "manifest.webmanifest"];
 const OWN_ONLY = false;          // portail : ne gérer que ses propres fichiers
 const LAZY = /\.(wasm|traineddata|gz)(\.js)?$|\/ocr\//;   // gros fichiers : mis en cache à l'usage
 const TIMEOUT_MS = 4000;

@@ -148,7 +148,7 @@ window.ANNEXE = {
   {t:'Mesures associées', refs:['spilf_recos'], items:['Imagerie dans les 24 h (échographie ou uroscanner) et <b>drainage urgent de tout obstacle</b> (sonde JJ ou néphrostomie).']}
  ],
  iuas: [
-  {t:'Mesures associées (SF2H/SPILF 2015)', refs:['spilf_iuas15'], items:['Changer la sonde avant de débuter l\'antibiothérapie et prélever sur la nouvelle sonde.','Retirer toute sonde non indispensable.']}
+  {t:'Mesures associées (SF2H/SPILF 2015)', refs:['spilf_iuas15'], items:['ECBU sur la sonde en place, sans la changer pour prélever (D-III).','Retirer la sonde, ou la changer si le drainage est indispensable (A-III), 24 h après le début de l\'antibiothérapie (B-III).','Retirer toute sonde non indispensable.']}
  ],
  sinusite: [
   {t:'Mesures non anti-infectieuses (base du traitement)', refs:['holzapfel99','rouby94'], items:[

@@ -67,7 +67,7 @@ window.NARPATHO = {
 • <b>Choc septique ou P. aeruginosa, S. marcescens, A. baumannii</b> : bithérapie β-lactamine + aminoside ou fluoroquinolone (ex. pip-tazo ± amikacine), puis adaptation.<br>
 • Sonde à maintenir : changement à 24 h d'antibiothérapie.<br>
 • <b>Durée</b> : femme 10 j, homme 14 j ; 5 j possible (lévofloxacine, sans gravité) ; 3 j (femme ≤ 65 ans, sans PNA, après ablation de la sonde).`,
-  diff:`SPILF 2015/2023 : seuil de bactériurie IUAS ≥ 10⁵ UFC/mL (≥ 10³ chez l'homme) ; durées plus courtes (cystite associée aux soins 5–7 j, PNA 7–10 j, IU masculine 14 j) ; bithérapie non systématique pour P. aeruginosa hors choc ; changement de sonde <b>avant</b> l'antibiothérapie (SF2H/SPILF 2015) — NAR : à 24 h d'antibiothérapie.`},
+  diff:`SPILF 2015/2023 : seuil de bactériurie IUAS ≥ 10⁵ UFC/mL (≥ 10³ chez l'homme) ; durées plus courtes (cystite associée aux soins 5–7 j, PNA 7–10 j, IU masculine 14 j) ; bithérapie non systématique pour P. aeruginosa hors choc ; changement de sonde à 24 h d'antibiothérapie et ECBU sur la sonde en place (SF2H/SPILF 2015, R.57 et R.12), comme le protocole NAR ; l'IDSA 2009 propose au contraire de prélever sur la nouvelle sonde.`},
  bact_kt: {html:`<b>Choc septique</b> : probabiliste couvrant BGN dont non fermentants + CGP dont méti-R :<br>
 • Pipéracilline-tazobactam 4 g puis 16 g/24 h IVSE (ou céfépime 2 g puis 6 g/24 h)<br>
 • + vancomycine 30 mg/kg IVL 2 h puis 30 mg/kg/j — ou <b>daptomycine 6 mg/kg/j</b> si exposition à la vancomycine (> 1 sem dans les 3 mois) ou insuffisance rénale<br>
