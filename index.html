@@ -205,9 +205,11 @@ ul.pts.auto li{margin:3px 0} ul.pts.pts2{margin:.15em 0 .3em;padding-left:1.1em}
 .biogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px} .biogrid label{display:flex;flex-direction:column;gap:3px;font-size:13.5px} .biogrid label>span{min-height:2.4em} .biogrid .span2{grid-column:1/-1}
 @media (max-width:640px){ .biogrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .biogrid input,.biogrid select{width:100%;box-sizing:border-box;min-width:0}
-.eu-mx{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 4px}
-table.eu-erp{border-collapse:collapse;font-size:13px;min-width:max-content}
-table.eu-erp th,table.eu-erp td{border:1px solid var(--line);padding:4px 6px;text-align:center;vertical-align:bottom}
+.eu-mx{max-width:100%;max-height:min(78vh,760px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:6px 0 4px;border:1px solid var(--line);border-radius:8px}
+table.eu-erp{border-collapse:separate;border-spacing:0;font-size:13px;min-width:max-content}
+table.eu-erp th,table.eu-erp td{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 6px;text-align:center;vertical-align:bottom}
+table.eu-erp thead th{position:sticky;top:0;z-index:2;background:var(--card);box-shadow:0 2px 0 var(--line)}
+table.eu-erp thead th.eu-corner{left:0;z-index:3;text-align:left;vertical-align:bottom}
 table.eu-erp th[scope=row]{text-align:left;font-weight:600;position:sticky;left:0;background:var(--card);min-width:170px;max-width:240px;white-space:normal;z-index:1}
 table.eu-erp th.eu-vh{height:150px;width:34px;padding:2px}
 table.eu-erp th.eu-vh span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-weight:600;font-size:12px}
@@ -235,30 +237,30 @@ table.eu-erp td:first-child{width:34px}
  <div class="brand-badge" title="CHU de Bordeaux"><img src="chu-bordeaux.jpg" alt="Logo CHU de Bordeaux"></div>
  <div class="brand-badge" title="Infectio Réa"><img src="icon-192.png" alt="Logo Infectio Réa"></div>
 </div>
-<footer>Aide à la décision pour cliniciens de réanimation — ne remplace ni l'avis infectiologique/pharmacologique, ni les protocoles locaux, ni les RCP. Posologies pour l'adulte. Références : SFAR/SRLF, SPILF/HAS, CA-SFM 2025, ePOPI, GPR, abxbmi, ESCMID, EUCAST 2026 v16.1, IDSA (onglets EUCAST et Références). Version 1.46 du 11/12/2026 · <a href="#" id="forceupd">🔄 Mettre à jour</a>.</footer>
-<script src="js/refs.js?v=1.46"></script>
-<script src="js/glossary.js?v=1.46"></script>
-<script src="js/drugs_ab.js?v=1.46"></script>
-<script src="js/drugs_af_av.js?v=1.46"></script>
-<script src="js/germs.js?v=1.46"></script>
-<script src="js/patho.js?v=1.46"></script>
-<script src="js/exams.js?v=1.46"></script>
-<script src="js/abp.js?v=1.46"></script>
-<script src="js/bio.js?v=1.46"></script>
-<script src="js/ocr.js?v=1.46"></script>
-<script src="js/pays.js?v=1.46"></script>
-<script src="js/hier.js?v=1.46"></script>
-<script src="js/nar.js?v=1.46"></script>
-<script src="js/epifr.js?v=1.46"></script>
-<script src="js/annexe.js?v=1.46"></script>
-<script src="js/surv.js?v=1.46"></script>
-<script src="js/fdr.js?v=1.46"></script>
-<script src="js/pharmaco.js?v=1.46"></script>
-<script src="js/hygiene.js?v=1.46"></script>
-<script src="js/vaccins.js?v=1.46"></script>
-<script src="js/eucast.js?v=1.46"></script>
-<script src="js/engine.js?v=1.46"></script>
-<script src="js/app.js?v=1.46"></script>
+<footer>Aide à la décision pour cliniciens de réanimation — ne remplace ni l'avis infectiologique/pharmacologique, ni les protocoles locaux, ni les RCP. Posologies pour l'adulte. Références : SFAR/SRLF, SPILF/HAS, CA-SFM 2025, ePOPI, GPR, abxbmi, ESCMID, EUCAST 2026 v16.1, IDSA (onglets EUCAST et Références). Version 1.47 du 11/12/2026 · <a href="#" id="forceupd">🔄 Mettre à jour</a>.</footer>
+<script src="js/refs.js?v=1.47"></script>
+<script src="js/glossary.js?v=1.47"></script>
+<script src="js/drugs_ab.js?v=1.47"></script>
+<script src="js/drugs_af_av.js?v=1.47"></script>
+<script src="js/germs.js?v=1.47"></script>
+<script src="js/patho.js?v=1.47"></script>
+<script src="js/exams.js?v=1.47"></script>
+<script src="js/abp.js?v=1.47"></script>
+<script src="js/bio.js?v=1.47"></script>
+<script src="js/ocr.js?v=1.47"></script>
+<script src="js/pays.js?v=1.47"></script>
+<script src="js/hier.js?v=1.47"></script>
+<script src="js/nar.js?v=1.47"></script>
+<script src="js/epifr.js?v=1.47"></script>
+<script src="js/annexe.js?v=1.47"></script>
+<script src="js/surv.js?v=1.47"></script>
+<script src="js/fdr.js?v=1.47"></script>
+<script src="js/pharmaco.js?v=1.47"></script>
+<script src="js/hygiene.js?v=1.47"></script>
+<script src="js/vaccins.js?v=1.47"></script>
+<script src="js/eucast.js?v=1.47"></script>
+<script src="js/engine.js?v=1.47"></script>
+<script src="js/app.js?v=1.47"></script>
 <!-- Portail SAR Bordeaux : bouton « Portail » (visible si l'appli a été ouverte depuis le portail) -->
 <script>
 (function(){
