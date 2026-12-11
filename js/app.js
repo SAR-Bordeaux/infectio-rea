@@ -35,7 +35,7 @@ function annotate(root){
 /* ---------- liens automatiques vers les recommandations citées dans le texte (ex. « SPILF 2016 », « RFE SFAR 2026 ») ---------- */
 const RORGS='SFAR|SPILF|SRLF|SF2H|HCSP|HAS|ANSM|ESCMID|ESC|IDSA|ECIL|ECMM|EORTC|SSC|SPLF|SFPT|SFPC|CA-SFM|EUCAST|ESICM|CORRUSS|DGS|BTS|EASL|WSES|SCCM|CPIC|NIH|AFU|GPIP|SFD|ASHP|ECDC|OMS|ePOPI|MSGERC|ISHAM|ASM|GFRUP|SFMU|AFC|ADARPEF|PIDS|SIDP|ISAP|ACCP|SIS-E|EMA|MHRA|AEPEI|ERS|EAN|SFGG';
 const RLRE=new RegExp('(^|[^A-Za-z0-9])((?:RFE |Recos? )?(?:'+RORGS+')(?:-\\d)?(?:/(?:'+RORGS+'|[A-Z][A-Za-z0-9-]+))*(?: \\(avec [A-Z]+\\))?,? (?:(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) )?((?:19|20)\\d{2})(?:/(?:19|20)\\d{2})?)(?![0-9])','g');
-const RL_ALIAS={'ePOPI 2025':'epopi','HAS 2019':'has_carba19','SFAR/SRLF 2017':'sfar_pavm17fr','CA-SFM 2025':'casfm25','SF2H 2025':'sf2h_resp_faq25','SFAR 2015':'sfar_iia15','SPILF 2015':'spilf_iuas15','SPILF 2021':'spilf_durees21','SPILF 2025':'spilf_perf25','SRLF 2020':'srlf_kt20','SPILF 2017':'spilf_enceph17','IDSA 2026':'idsa_amr26'};
+const RL_ALIAS={'ePOPI 2025':'epopi','HAS 2019':'has_carba19','SFAR/SRLF 2017':'sfar_pavm17fr','CA-SFM 2025':'casfm25','CA-SFM 2026':'casfm26','SF2H 2025':'sf2h_resp_faq25','SFAR 2015':'sfar_iia15','SPILF 2015':'spilf_iuas15','SPILF 2021':'spilf_durees21','SPILF 2025':'spilf_perf25','SRLF 2020':'srlf_kt20','SPILF 2017':'spilf_enceph17','IDSA 2026':'idsa_amr26'};
 function rlOrgs(tok){ return tok.replace(/^(RFE|Recos?) /,'').replace(/\(avec ([A-Z]+)\)/,'/$1').replace(/,? ((janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) )?(19|20)\d{2}(\/(19|20)\d{2})?$/,'').split('/').map(x=>x.trim()).filter(Boolean); }
 function refFor(tok,onPage){
  const t=tok.replace(/^(RFE|Recos?) /,''); const y=(t.match(/(19|20)\d{2}/)||[])[0];
@@ -971,7 +971,7 @@ function viewRefs(){
 }
 
 /* ---------- ANTIBIOGRAMME ---------- */
-const APP_VERSION='1.47';
+const APP_VERSION='1.48';
 let SAMPLE = null, sampleImages=false;
 const PHOTO = {msg:'', thumbs:[]}; let PHOTO_TARGET='abg';
 function photoMsg(h){ PHOTO.msg=h; const m=document.getElementById('photomsg'); if(m) m.innerHTML=h; }
@@ -1312,31 +1312,57 @@ function viewVaccins(){
  <h3>Références</h3>${refList(['calvac26','hcsp_immuno14','has_vih25','sfar_abp24','corruss_iim25'])}</section>`;
 }
 
-/* ---------- EUCAST ---------- */
-function viewEUCAST(){
- const E=window.EUC; if(!E) return '<section class="card"><p>Données EUCAST indisponibles.</p></section>';
- const v=x=>x==null?'<span class="muted">–</span>':(x==='0,001'?'<span class="eu-nos" title="Pas de catégorie S : souche sauvage = sensible à forte posologie (I)">—</span>':(x==='(0,001)'?'<span class="eu-nos" title="Pas de catégorie S ; valeur entre parenthèses">(—)</span>':esc(x)));
- const docs=`<table class="tbl"><tr><th>Document EUCAST</th><th>Version</th><th>Date</th><th>Dans l’appli</th></tr>${E.docs.map(d=>`<tr><td><a href="${esc(d[4])}" target="_blank" rel="noopener">${esc(d[0])}</a></td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td>${esc(d[3])}</td></tr>`).join('')}</table>
- <p class="small muted">Le CA-SFM (adaptation française de l’EUCAST) reste la référence des laboratoires français ; ses rares écarts avec l’EUCAST sont signalés dans les fiches. Posologies de l’appli : propositions SPILF/SFPT/CA-SFM, en général égales ou supérieures aux posologies EUCAST ci-dessous (écart notable : ceftriaxone 1 g/j, inférieure à la base EUCAST de 2 g/j).</p>`;
- const erp=E.erp.map(T=>`<h3>${esc(T.t)}</h3><p class="small">${esc(T.gen)}</p>
-  <div class="eu-mx"><table class="tbl nostack eu-erp"><thead><tr><th>Règle</th><th class="eu-corner">Espèce</th>${T.cols.map(c=>`<th class="eu-vh"><span>${esc(c)}</span></th>`).join('')}</tr></thead><tbody>
-  ${T.rows.map(r=>`<tr><td class="muted">${esc(r[0])}</td><th scope="row">${esc(r[1])}</th>${r[2].map((c,i)=>c?`<td class="eu-r" title="${esc(T.cols[i])}">${esc(c)}</td>`:'<td></td>').join('')}</tr>`).join('')}</tbody></table></div>
+/* ---------- CA-SFM ---------- */
+let CSQ='';
+function casfmBP(G,q){
+ const sup=n=>n?`<sup>${esc(n)}</sup>`:'';
+ const v=(x,n)=>{ if(!x) return '<span class="muted">–</span>'; if(x==='0,001') return '<span class="eu-nos" title="Pas de catégorie S : souche sauvage = sensible à forte posologie">—</span>'+sup(n); return esc(x)+sup(n); };
+ const nq=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ const Q=nq(q||''); let hit=0;
+ const body=G.classes.map(C=>{
+  const rows=C.rows.filter(r=>!Q||nq(r.a).includes(Q)); hit+=rows.length; if(Q&&!rows.length) return '';
+  const disk=C.rows.some(r=>r.disk||r.dS);
+  return `<h4>${esc(C.c)}</h4>${!Q&&C.rules.length?C.rules.map(x=>`<p class="note small">${esc(x)}</p>`).join(''):''}
+  <div class="tblwrap"><table class="tbl nostack cs-bpt"><thead><tr><th rowspan="2">Molécule</th><th colspan="3">CMI (mg/L)</th>${disk?'<th rowspan="2">Disque (µg)</th><th colspan="3">Diamètre (mm)</th>':''}</tr><tr><th>S ≤</th><th>R ></th><th>ZIT</th>${disk?'<th>S ≥</th><th>R <</th><th>ZIT</th>':''}</tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><b>${esc(r.a)}</b>${sup(r.an)}</td><td>${v(r.S,r.Sn)}</td><td>${v(r.R,r.Rn)}</td><td>${r.Z?esc(r.Z):''}</td>${disk?`<td>${esc(r.disk||'')}</td><td>${v(r.dS,r.dSn)}</td><td>${v(r.dR,r.dRn)}</td><td>${r.dZ?esc(r.dZ):''}</td>`:''}</tr>`).join('')}</tbody></table></div>
+  ${C.notes&&!Q?`<p class="small muted cs-n">${esc(C.notes)}</p>`:''}`;}).join('');
+ return {hit, html:body};
+}
+function casfmGroups(q){
+ const S=window.CASFM; let out='';
+ S.bp.forEach((G,i)=>{ const r=casfmBP(G,q); if(q&&!r.hit) return;
+  out+=`<details class="sec eu-g" id="cs-g${i}"${q?' open':''}><summary><span class="ico">🧫</span>${esc(G.t)} <span class="muted small">(${G.classes.reduce((a,c)=>a+c.rows.length,0)} · p. ${G.p})</span></summary><div class="secbody">${r.html}<p class="small muted">Source : CA-SFM/EUCAST 2026 V1.0, chapitre 5, à partir de la p. ${G.p}.</p></div></details>`; });
+ return out||'<p class="muted">Aucune molécule trouvée.</p>';
+}
+function viewCASFM(){
+ const S=window.CASFM; if(!S) return '<section class="card"><p>Données CA-SFM indisponibles.</p></section>';
+ const docs=`<table class="tbl"><tr><th>Document</th><th>Version</th><th>Date</th><th>Dans l’appli</th></tr>${S.docs.map(d=>`<tr><td><a href="${esc(d[4])}" target="_blank" rel="noopener">${esc(d[0])}</a></td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td>${esc(d[3])}</td></tr>`).join('')}</table>
+ <p class="small muted">Le CA-SFM est l’adaptation française de l’EUCAST et la référence des laboratoires français. Il suit l’EUCAST mais peut s’en écarter pour s’aligner sur les recommandations SPILF/HAS ou sur les données des CNR : voir l’onglet Divergences.</p>`;
+ const erp=S.erp.map(T=>`<h3>${esc(T.t)}</h3><p class="small">${esc(T.gen)}</p>
+  <div class="eu-mx"><table class="tbl nostack eu-erp cs-erp"><thead><tr><th class="eu-corner">Espèce</th>${T.cols.map(c=>`<th class="eu-vh"><span>${esc(c)}</span></th>`).join('')}</tr></thead><tbody>
+  ${T.rows.map(r=>`<tr><th scope="row">${esc(r[1])}</th>${r[2].map((c,i)=>c?`<td class="eu-r${c[0]==='r'?' cs-low':''}" title="${esc(T.cols[i])}">${esc(c)}</td>`:'<td></td>').join('')}</tr>`).join('')}</tbody></table></div>
   ${T.notes.length?`<ul class="pts small">${T.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}`).join('');
- const legend=`<div class="note small"><b>Lecture.</b> CMI en mg/L. S ≤ x : sensible ; R > y : résistant ; entre les deux : sensible à forte posologie (I). <b>—</b> : pas de catégorie S (souche sauvage classée I, forte posologie obligatoire). <b>(x)</b> : valeur entre parenthèses, utilisable seulement en association ou dans les conditions de la note EUCAST. <b>IE</b> : données insuffisantes. <b>Note</b> : catégorisation déduite d’un autre test (voir la note du tableau EUCAST). Molécules sans concentration critique (« – » dans les tables EUCAST) : non listées.</div>`;
- const bp=E.bp.map(G=>`<details class="sec eu-g" id="eu-${G.id}"><summary><span class="ico">🧫</span>${esc(G.t)} <span class="muted small">(${G.rows.length})</span></summary><div class="secbody">
-  ${G.n?`<p class="small">${esc(G.n)}</p>`:''}
-  <table class="tbl nostack eu-bpt"><tr><th>Molécule</th><th>S ≤</th><th>R ></th><th>Précision</th></tr>${G.rows.map(r=>`<tr><td><b>${esc(r.a)}</b></td><td>${v(r.S)}</td><td>${v(r.R)}</td><td class="small">${esc([r.q,r.sp].filter(Boolean).join(' — '))}</td></tr>`).join('')}</table>
-  <p class="small muted">Source : EUCAST ${esc(G.src)}.</p></div></details>`).join('');
- const dos=E.dos.map(C=>`<h3>${esc(C.c)}</h3><table class="tbl"><tr><th>Molécule</th><th>Posologie standard</th><th>Forte posologie</th><th>IU non compliquée</th><th>Situations particulières</th></tr>${C.rows.map(r=>`<tr><td><b>${esc(r[0])}</b></td>${r.slice(1).map(x=>`<td>${x?esc(x):'<span class="muted">–</span>'}</td>`).join('')}</tr>`).join('')}</table>`).join('');
- return `<section class="card"><h2>🇪🇺 EUCAST : résistances attendues, concentrations critiques, posologies</h2>
- <p class="muted">Documents EUCAST en vigueur au 11/12/2026, en tableaux. Outil d’aide à la lecture : le compte rendu du laboratoire (CA-SFM/EUCAST) fait foi.</p>
+ const legend=`<div class="note small"><b>Lecture.</b> S ≤ x : sensible à posologie standard ; R > y : résistant ; entre les deux : <b>sensible à forte posologie (SFP)</b>. <b>—</b> : pas de catégorie S (souche sauvage = SFP, forte posologie obligatoire). <b>ZIT</b> : zone d’incertitude technique (contrôler, CMI si nécessaire). <b>Note</b>, <b>NA</b>, <b>EP</b> : voir les notes du tableau (catégorisation déduite d’un autre test, non applicable, en préparation). Les exposants renvoient aux notes sous chaque tableau (chiffres : CMI ; lettres : diamètres).</div>
+ <div class="toolbar"><input type="search" id="csq" placeholder="Chercher une molécule (ex. céfépime, colistine)…" value="${esc(CSQ)}"></div><div id="cslist">${casfmGroups(CSQ)}</div>`;
+ const pk=S.pk.map(C=>`<h3>${esc(C.c)}</h3><table class="tbl nostack cs-pk"><tr><th>Molécule</th><th>S ≤</th><th>R ></th></tr>${C.rows.map(r=>`<tr><td><b>${esc(r.a)}</b></td><td>${esc(r.S)}${r.Sn?`<sup>${esc(r.Sn)}</sup>`:''}</td><td>${esc(r.R)}${r.Rn?`<sup>${esc(r.Rn)}</sup>`:''}</td></tr>`).join('')}</table>${C.notes?`<p class="small muted">${esc(C.notes)}</p>`:''}`).join('');
+ const dos=S.dos.map(C=>`<h3>${esc(C.c)}</h3><div class="tblwrap"><table class="tbl"><tr><th>Molécule</th><th>Posologie standard</th><th>Forte posologie</th><th>Situations particulières & commentaires</th></tr>${C.rows.map(r=>`<tr><td><b>${esc(r[0])}</b></td>${r.slice(1).map(x=>`<td>${x?esc(x).replace(/ ; (Administration)/g,'<br>$1'):'<span class="muted">–</span>'}</td>`).join('')}</tr>`).join('')}</table></div>`).join('');
+ const divt=`<div class="tblwrap"><table class="tbl cs-div"><tr><th>Domaine</th><th>Sujet</th><th>CA-SFM 2026</th><th>EUCAST v16.1</th><th>Commentaire</th></tr>${S.div.map(d=>`<tr><td>${esc(d[0])}</td><td><b>${esc(d[1])}</b></td><td>${esc(d[2])}</td><td>${esc(d[3])}</td><td class="small">${esc(d[4])}${d[5]==='s'?' <span class="muted">(document SFM des différences)</span>':''}</td></tr>`).join('')}</table></div>
+ <p class="small muted">Comparaison des tables CA-SFM 2026 et EUCAST v16.1 (lignes sans mention), complétée par le document SFM « Différences principales entre le CA-SFM et l’EUCAST » (version 2025). Liste des écarts cliniquement utiles, non exhaustive. En cas de discordance, le CA-SFM fait foi en France.</p>
+ <h3>Et la SPILF ?</h3><p>${esc(S.ext.spilf)}</p><h3>Et l’IDSA ?</h3><p>${esc(S.ext.idsa)}</p>`;
+ const v=x=>x==null?'<span class="muted">–</span>':(x==='0,001'?'<span class="eu-nos">—</span>':esc(x));
+ const afst=S.afst.map(G=>`<h3>${esc(G.t)}</h3>${G.n?`<p class="small">${esc(G.n)}</p>`:''}<table class="tbl nostack eu-bpt"><tr><th>Molécule</th><th>S ≤</th><th>R ></th><th>Précision</th></tr>${G.rows.map(r=>`<tr><td><b>${esc(r.a)}</b></td><td>${v(r.S)}</td><td>${v(r.R)}</td><td class="small">${esc([r.q,r.sp].filter(Boolean).join(' — '))}</td></tr>`).join('')}</table><p class="small muted">Source : EUCAST ${esc(G.src)}.</p>`).join('');
+ return `<section class="card"><h2>🇫🇷 CA-SFM 2026 : résistances naturelles, concentrations critiques, posologies</h2>
+ <p class="muted">Communiqué CA-SFM/EUCAST 2026 V1.0 (septembre 2026), en tableaux. Outil d’aide à la lecture : le compte rendu du laboratoire fait foi.</p>
  ${secs([
-  {id:'eu-docs', ico:'📚', t:'Documents pris en compte', html:docs, raw:true, open:true},
-  {id:'eu-erp', ico:'🧬', t:'Résistances naturelles (phénotypes de résistance attendus v1.2)', html:`<p class="small muted">Chaque tableau défile dans son cadre : la ligne des antibiotiques reste affichée en haut et la colonne des espèces à gauche.</p><p class="small">Une espèce est « attendue résistante » quand au moins 90 % des souches le sont. L’antibiogramme est alors inutile, et un résultat « sensible » doit faire vérifier l’identification ou le test.</p>${erp}`, raw:true},
-  {id:'eu-bp', ico:'🎯', t:'Concentrations critiques CMI (v16.1 ; antifongiques v12.1)', html:legend+bp, raw:true},
-  {id:'eu-dos', ico:'💊', t:'Posologies de référence EUCAST (v16.0)', html:`<p class="small">Posologies sur lesquelles reposent les concentrations critiques (adulte, fonction rénale normale). Ce ne sont pas des recommandations de prescription : en France, se référer aux propositions SPILF/SFPT/CA-SFM reprises dans les fiches molécules.</p>${dos}`, raw:true}
+  {id:'cs-docs', ico:'📚', t:'Documents pris en compte', html:docs, raw:true, open:true},
+  {id:'cs-div', ico:'⚖️', t:'Divergences CA-SFM / EUCAST / SPILF / IDSA', html:divt, raw:true},
+  {id:'cs-erp', ico:'🧬', t:'Résistances naturelles (chapitre 2)', html:`<p class="small muted">Chaque tableau défile dans son cadre : la ligne des antibiotiques reste affichée en haut et la colonne des espèces à gauche.</p><p class="small"><b>R</b> : résistance naturelle (antibiogramme inutile ; un résultat « sensible » doit faire vérifier l’identification ou le test). <b>r</b> : résistance naturelle de bas niveau.</p>${erp}`, raw:true},
+  {id:'cs-bp', ico:'🎯', t:'Concentrations et diamètres critiques par espèce (chapitre 5)', html:legend, raw:true},
+  {id:'cs-pk', ico:'📈', t:'Concentrations critiques PK/PD non liées à une espèce (chapitre 4)', html:`<p class="small">À utiliser seulement en l’absence de valeur spécifique de l’espèce (chapitre 5). CMI en mg/L.</p>${pk}`, raw:true},
+  {id:'cs-dos', ico:'💊', t:'Posologies standard et fortes posologies (annexe 9, SPILF/SFPT/CA-SFM)', html:`<p class="small">Adulte de poids normal, sans insuffisance rénale ni hépatique. Posologie standard pour les souches « S », forte posologie pour les souches « SFP ». En cas de choc septique, neutropénie, endocardite, infection du SNC ou ostéo-articulaire ou sur matériel, les fortes posologies sont une base à ajuster (suivi thérapeutique pharmacologique).</p>${dos}`, raw:true},
+  {id:'cs-afst', ico:'🍄', t:'Antifongiques (EUCAST, non couverts par le CA-SFM)', html:afst, raw:true}
  ])}
- <h3>Références</h3>${refList(['eucast26','eucast_dos26','eucast_erp23','eucast_afst26','eucast_er','casfm25'])}</section>`;
+ <h3>Références</h3>${refList(['casfm26','casfm_eucast25','eucast26','eucast_afst26','spilf_perf25','idsa_amr26'])}</section>`;
 }
 
 /* ---------- recherche globale ---------- */
@@ -1393,7 +1419,7 @@ function searchAll(q){
 }
 
 /* ---------- routage ---------- */
-const TABS = [['antibiogramme','Antibiogramme'],['molecules','Anti-infectieux'],['pharmaco','Pharmaco'],['germes','Germes'],['pathologies','Pathologies'],['examens','Examens'],['bio','Résultats bio 📷'],['antibioprophylaxie','Antibioprophylaxie'],['hygiene','Hygiène & signalement'],['vaccins','Vaccins'],['eucast','EUCAST'],['patient','Patient'],['references','Références']];
+const TABS = [['antibiogramme','Antibiogramme'],['molecules','Anti-infectieux'],['pharmaco','Pharmaco'],['germes','Germes'],['pathologies','Pathologies'],['examens','Examens'],['bio','Résultats bio 📷'],['antibioprophylaxie','Antibioprophylaxie'],['hygiene','Hygiène & signalement'],['vaccins','Vaccins'],['casfm','CA-SFM'],['patient','Patient'],['references','Références']];
 function route(){ return (location.hash||'#antibiogramme').slice(1); }
 function render(){
  let r = route(); const main=$('#main'); let anchor=''; if(r.includes(':')){ [r,anchor]=r.split(':'); }
@@ -1413,7 +1439,7 @@ function render(){
  else if(r==='pharmaco-bio'){ html=viewBIOF(); tab='pharmaco'; }
  else if(r==='pharmaco-ivt'){ html=viewIVT(); tab='pharmaco'; }
  else if(r==='pharmaco-all'){ html=viewALL(); tab='pharmaco'; }
- else html = ({antibiogramme:viewABG, molecules:viewMolecules, pkpd:viewPKPD, germes:viewGerms, pathologies:viewPathos, examens:viewExams, antibioprophylaxie:viewABP, bio:viewBIO, patient:viewPatient, references:viewRefs, eucast:viewEUCAST}[r]||viewABG)();
+ else html = ({antibiogramme:viewABG, molecules:viewMolecules, pkpd:viewPKPD, germes:viewGerms, pathologies:viewPathos, examens:viewExams, antibioprophylaxie:viewABP, bio:viewBIO, patient:viewPatient, references:viewRefs, casfm:viewCASFM}[r]||viewABG)();
  $$('#tabs a').forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+tab));
  main.innerHTML = html; { const gp=$('#gpop'); if(gp) gp.hidden=true; }
  main.querySelectorAll('table').forEach(t=>{
@@ -1425,6 +1451,7 @@ function render(){
  bindPatient(main); bindABG(main); bindABP(main); bindBIO(main);
  $$('[data-molt]',main).forEach(b=>b.onclick=()=>{ molFilter.type=b.dataset.molt; render(); });
  $$('[data-paysx]',main).forEach(b=>b.onclick=()=>{ PAYSX=b.dataset.paysx; render(); });
+ { const cq=$('#csq'); if(cq) cq.oninput=()=>{ CSQ=cq.value; const l=$('#cslist'); if(l) l.innerHTML=casfmGroups(CSQ); }; }
  { const mq=$('#msoq'); if(mq) mq.oninput=()=>{ MSOQ=mq.value; const l=$('#msolist'); if(l) l.innerHTML=msoRows(MSOQ); }; }
  { const pq=$('#paysq'); if(pq) pq.oninput=()=>{ window.__paysQ=pq.value; const t=$('#paystiles'); if(t) t.innerHTML=paysTiles(pq.value? window.PAYS.find(pq.value) : window.PAYS.list); }; }
  const mq=$('#molq',main); if(mq){ mq.oninput=()=>{ molFilter.q=mq.value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); const pos=mq.selectionStart; render(); const n=$('#molq'); n.focus(); n.setSelectionRange(pos,pos); }; }
