@@ -53,9 +53,22 @@ window.ANNEXE = {
    'EI compliquée : prise en charge par une « Endocarditis Team » avec chirurgie cardiaque sur place (I, B).']}
  ],
  bact_kt: [
+  {t:'Verrou antibiotique (ePOPI 2025 ; recommandations Albert et al. 2021)', refs:['epopi','albert_verrou21'], items:[
+   'Règle : <b>retrait du cathéter</b>. Verrou envisagé seulement pour un cathéter de <b>longue durée</b> précieux (colonisation ou infection), jamais en probabiliste (sans hémoculture positive). Signes locaux (pus, tunnellite) → retrait obligatoire.',
+   'Indications : SCN, entérobactéries ; P. aeruginosa au cas par cas après avis infectiologique chez le non-neutropénique. <b>Non recommandé</b> : ILC compliquée, Candida, S. aureus, immunosuppression.',
+   'Solution à forte concentration (> 100 × CMI), volume du cathéter (2–3 mL), <b>toutes les 48 h pendant 10 j</b> : SCN → vancomycine 12,5 mg/mL ; BGN → amikacine ou gentamicine 5 mg/mL. Pas d\'héparine ni de citrate ajoutés.',
+   'Préparation : vancomycine 125 mg + 10 mL NaCl 0,9 %, injecter 3 mL ; amikacine 50 mg/1 mL + 9 mL NaCl 0,9 %, injecter 3 mL ; gentamicine 40 mg/2 mL + 6 mL NaCl 0,9 %, injecter 3 mL.',
+   'Modalités : verrou <b>continu</b> (à privilégier ; cathéter non utilisé pendant 10 j) ; intermittent (après 72 h si amélioration, verrou ≥ 12 h/24) ; dynamique (vancomycine IVSE par le cathéter infecté si pas d\'autre accès). Colonisation : verrou seul ; <b>infection : verrou + antibiothérapie systémique</b>.',
+   '<b>Échec → retrait</b> : fièvre ou bactériémie ≥ 4 j après le début, hémoculture de contrôle positive au même germe, ou localisation secondaire. Hémocultures à J4, au lendemain de l\'arrêt (J11) et la veille de la réutilisation du cathéter.']},
+  {t:'Prévention des infections de cathéter (ePOPI 2025)', refs:['epopi'], items:[
+   'Tout cathéter : protocoles écrits et formation ; chlorhexidine alcoolique 2 % ; limiter indications et manipulations ; asepsie (chirurgicale pour la pose et les pansements des CVC) ; surveillance quotidienne tracée du site ; pansement stérile transparent semi-perméable.',
+   'Cathéter périphérique : pas de changement systématique à 96 h ; surveillance standardisée (échelle de Maddox) ; retrait dès qu\'il n\'est plus nécessaire ou dès des signes locaux d\'infection ou d\'obstruction.',
+   'CVC : surveillance des taux d\'ILC ; pose par opérateur expérimenté sous échographie ; fixation efficace ; tubulures changées après produits sanguins, 1 fois/j si nutrition parentérale, tous les 4 j sinon ; éponges ou pansements à la chlorhexidine si incidence > 1/1 000 j-cathéters ; pas d\'antibioprophylaxie à la pose ; taurolidine en prévention secondaire (nutrition parentérale sur cathéter de longue durée).',
+   'Chambre implantable : pose au bloc ou en imagerie, asepsie chirurgicale ; radiographie avant 1re utilisation ; aiguille de Huber courbe ; rinçage au sérum physiologique avant, entre et après les produits. PICC line : pose en asepsie chirurgicale, rinçage pulsé hebdomadaire et après chaque produit.']},
   {t:'Thrombophlébite suppurée (septique) sur cathéter', refs:['idsa_crbsi09'], items:[
    'IDSA 2009 : <b>le rôle de l\'héparine n\'est pas établi</b> (C-III) — pas de recommandation pour ou contre l\'anticoagulation curative.',
-   'Antibiothérapie <b>d\'au moins 3–4 semaines</b> (B-III). Détails : fiche <a href="#p-thrombo">Thromboses septiques</a>.']},
+   'Antibiothérapie <b>d\'au moins 3–4 semaines</b> (B-III). Détails : fiche <a href="#p-thrombo">Thromboses septiques</a>.',
+   '<b>ePOPI 2025</b> : doppler veineux si KT difficile à retirer, douleur sus-claviculaire, œdème du bras ou bactériémie persistante ; thrombophlébite septique <b>profonde</b> → <b>anticoagulation curative</b>, antibiothérapie aux modalités et durée de l\'endocardite sur valve native.']},
   {t:'Thrombose sur cathéter veineux central non suppurée (SPLF 2019)', refs:['splf_mtev19'], items:[
    'Anticoagulation <b>pendant au moins 3 mois, que le cathéter soit retiré ou non</b> (R232, grade 2+).',
    'Poursuivre au-delà de 3 mois tant que le cathéter reste en place (R233, 2+).',
