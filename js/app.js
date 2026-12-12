@@ -338,6 +338,19 @@ function hierHTML(id){
  return H.map(b=>`<div class="hier"><div class="hier-s">${b.s}</div>${b.t.map(([k,txt])=>`<div class="hrow"><span class="hlab ${HLAB[k][1]}">${HLAB[k][0]}</span><span class="htxt">${txt}</span></div>`).join('')}</div>`).join('')
   + '<p class="muted" style="margin:6px 0 0">Ordre indicatif : toujours confronter à l\'antibiogramme, au site (diffusion), au terrain et à la fonction rénale. Doses détaillées : fiche de chaque molécule.</p>';
 }
+/* résistances naturelles CA-SFM 2026 (chapitre 2) pour la fiche germe */
+const CS_NAT={saureus:[4,[]],scn:[4,['Staphylococcus saprophyticus','Staphylococcus capitis']],spneumo:[4,['Streptococcus spp.']],strepA:[4,['Streptococcus spp.']],strepOral:[4,['Streptococcus spp.']],
+ efaecalis:[4,['Enterococcus spp.','Enterococcus faecalis et avium']],efaecium:[4,['Enterococcus spp.']],cuti:[7,['Actinomyces']],listeria:[5,['Listeria']],nmen:[3,['Neisseria']],hinf:[3,['Haemophilus','Moraxella catarrhalis']],
+ ecoli:[0,[]],pmirabilis:[0,['Proteus mirabilis']],kpneu:[0,['Klebsiella spp.']],ecloacae:[0,['Enterobacter cloacae']],kaerogenes:[0,['Klebsiella aerogenes']],cfreundii:[0,['Citrobacter freundii']],hafnia:[0,['Hafnia']],serratia:[0,['Serratia']],
+ morganella:[0,['Morganella','Providencia rettgeri','Providencia stuartii']],ckoseri:[0,['Citrobacter koseri']],raoultella:[0,['Raoultella']],salmonella:[0,['Salmonella']],pvulgaris:[0,['Proteus vulgaris']],yersinia:[0,['Yersinia enterocolitica']],kluyvera:[0,[]],
+ paeru:[2,['Pseudomonas aeruginosa']],abaum:[2,['Acinetobacter']],steno:[2,['Stenotrophomonas']],bfragilis:[6,['Bacteroides']],nocardia:[5,['Nocardia']],cdiff:[7,['Clostridioides']]};
+function casfmNat(id){
+ const S=window.CASFM, m=CS_NAT[id]; if(!S||!m) return '';
+ const T=S.erp[m[0]]; if(!T) return '';
+ const sp=m[1].map(k=>{ const r=T.rows.find(r=>r[1].startsWith(k)); if(!r) return ''; const R=[],lo=[]; r[2].forEach((c,i)=>{ if(!c) return; (c[0]==='r'?lo:R).push(T.cols[i].replace(' [...]','')+(c.length>1?c.slice(1):'')); });
+   return `<li><i>${esc(r[1])}</i> : ${R.length?esc(R.join(', ')):'—'}${lo.length?` ; <b>bas niveau</b> : ${esc(lo.join(', '))}`:''}</li>`; }).filter(Boolean).join('');
+ return `<div class="note small"><b>CA-SFM 2026</b> (chapitre 2, ${esc(T.t)}) — ${esc(T.gen)}${sp?`<ul class="pts">${sp}</ul>`:'<br>Pas de résistance naturelle spécifique supplémentaire listée pour cette espèce.'} <a href="#casfm:cs-erp">Tableaux complets et notes</a>.</div>`;
+}
 function viewGerm(id){
  const g=G[id]; if(!g) return '<p>Introuvable.</p>';
  return `<section class="card"><a class="back" href="#germes">← Germes</a><h2>${esc(g.name)} <small class="muted">${esc(g.cat)}</small></h2>
@@ -349,7 +362,7 @@ function viewGerm(id){
   {id:'s-fr', ico:'📊', t:'Résistances en France (%)', raw:true, html:epiTable(((window.EPIFR||{}).germ||{})[g.id],'Antibiotique (% résistant)')+(((window.EPIFR||{}).germ||{})[g.id]?'<p class="muted small">% de souches résistantes sauf mention ; sources françaises (EARS-Net France = hémocultures/LCS ; REA-REZO = infections acquises en réanimation ; PRIMO = ville/Ehpad). L\'écologie locale prime.</p>':'')},
   {id:'s-ttt', ico:'💊', t:(window.HIER&&window.HIER[g.id])?'Commentaires thérapeutiques':'Traitement', html:g.ttt, open:!(window.HIER&&window.HIER[g.id])},
   {id:'s-tips', ico:'💡', t:'À savoir', html:g.tips, open:true},
-  {id:'s-nat', ico:'🛡', t:'Résistances naturelles', html:g.nat},
+  {id:'s-nat', ico:'🛡', t:'Résistances naturelles', raw:true, html:casfmNat(g.id)+(g.nat?`<div>${typeof fmt==='function'?fmt(g.nat):g.nat}</div>`:'')},
   {id:'s-mech', ico:'🧬', t:'Mécanismes de résistance acquise', html:g.mech},
   {id:'s-epi', ico:'🦠', t:'Épidémiologie', html:g.epi},
   {id:'s-mol', ico:'🔗', t:'Molécules liées', raw:true, html:(g.ast||[]).map(x=>D[x]?`<a class="pill ok" href="#m-${x}">${esc(D[x].name)}</a>`:'').join(' ')}
@@ -971,7 +984,7 @@ function viewRefs(){
 }
 
 /* ---------- ANTIBIOGRAMME ---------- */
-const APP_VERSION='1.48';
+const APP_VERSION='1.49';
 let SAMPLE = null, sampleImages=false;
 const PHOTO = {msg:'', thumbs:[]}; let PHOTO_TARGET='abg';
 function photoMsg(h){ PHOTO.msg=h; const m=document.getElementById('photomsg'); if(m) m.innerHTML=h; }
@@ -988,6 +1001,29 @@ function phenoUI(iso, i){
    <label class="chk"><input type="checkbox" data-ph="${i}:ampc" ${ph.ampc?'checked':''}> Céphalosporinase hyperproduite</label>
    <label>Carbapénémase <select data-phs="${i}:carba"><option value="">Non</option>${['KPC','OXA48','MBL','NT'].map(x=>`<option value="${x}" ${ph.carba===x?'selected':''}>${({KPC:'KPC',OXA48:'OXA-48',MBL:'Métallo (NDM/VIM/IMP)',NT:'Non typée'})[x]}</option>`).join('')}</select></label></div>`;
  return '';
+}
+/* aide à la lecture interprétative (CA-SFM 2026, annexes 5 et 6) — suggestion, jamais automatique */
+function phenoHint(iso,i){
+ const g=G[iso.germ]; if(!g || !['eb1','eb2','eb3'].includes(g.grp)) return '';
+ const a=iso.ast||{}, v=k=>a[k], nS=k=>a[k]==='SFP'||a[k]==='R', ph=iso.ph||{};
+ const morg=['pmirabilis','pvulgaris','morganella'].includes(g.id);
+ const carbaS = nS('ertapeneme') || nS('merope') || (!morg && nS('imipeneme'));
+ let sug=null, why='', set=null;
+ if(carbaS || v('temo')==='R'){
+  if(v('cazavi')==='R' && v('aztavi')!=='R' && v('aztreo')==='S'){ sug='Métallo-β-lactamase (NDM, VIM, IMP)'; why='ceftazidime-avibactam R, aztréonam S'; set={carba:'MBL'}; }
+  else if(v('cazavi')==='R' && v('aztreo')==='R'){ sug='Métallo-β-lactamase + BLSE'; why='ceftazidime-avibactam R, aztréonam R'+(v('aztavi')==='S'?', aztréonam-avibactam S':''); set={carba:'MBL',blse:true}; }
+  else if(v('cazavi')==='S' && (v('merovabor')==='S'||v('imirele')==='S') && (nS('merope')||nS('imipeneme'))){ sug='KPC'; why='méropénème-vaborbactam ou imipénème-relebactam S alors que le carbapénème seul est SFP/R'; set={carba:'KPC'}; }
+  else if(v('cazavi')==='S' && (v('ceftaz')==='R'||v('aztreo')==='R') && !v('merovabor') && !v('imirele') && v('temo')!=='R'){ sug='OXA-48-like + BLSE ou KPC'; why='carbapénème SFP/R, ceftazidime-avibactam S, ceftazidime ou aztréonam R ; méropénème-vaborbactam ou imipénème-relebactam (actifs sur KPC seulement) permettraient de trancher'; set={carba:'NT'}; }
+  else if(v('cazavi')!=='R' && (v('temo')==='R' || carbaS)){ const bl = v('ceftaz')==='R'||v('aztreo')==='R'; sug='OXA-48-like'+(bl?' + BLSE':''); why=(v('temo')==='R'?'témocilline R':'carbapénème SFP/R')+(v('cazavi')==='S'?', ceftazidime-avibactam S':'')+(bl?' ; ceftazidime ou aztréonam R':', ceftazidime et aztréonam S'); set=bl?{carba:'OXA48',blse:true}:{carba:'OXA48'}; }
+  if(!sug){ sug='Carbapénémase possible (non typable sur ces résultats)'; why='au moins un carbapénème SFP/R'+(v('temo')==='R'?' ou témocilline R':''); set={carba:'NT'}; }
+ } else if(['cefotax','ceftriax','ceftaz'].some(nS)){
+  if(nS('cefepime')){ sug='BLSE'; why='C3G R et céfépime SFP/R, carbapénèmes S'; set={blse:true}; }
+  else if(v('cefepime')==='S'){ sug='Céphalosporinase hyperproduite'; why='C3G R, céfépime S'+(nS('pipetazo')?', pipéracilline-tazobactam R':''); set={ampc:true}; }
+ }
+ if(!sug) return '';
+ const same = set && Object.keys(set).every(k=>ph[k]===set[k]);
+ const rule = set.carba ? 'Rendre R aux carbapénèmes (ertapénème, imipénème, méropénème) même si « S » en brut.' : (set.blse ? 'BLSE : C3G, céfépime et aztréonam rendus R même si « S » en brut (CMI basses possibles).' : 'C3G et aztréonam rendus R même si SFP en brut ; céfépime utilisable si S.');
+ return `<div class="note small cs-hint">🔎 <b>Profil évocateur : ${esc(sug)}</b> (${esc(why)}). ${esc(rule)} À confirmer par le laboratoire (test phénotypique, immunochromatographique ou moléculaire). <a href="#casfm:cs-lect">CA-SFM 2026, annexe 5</a>${same?'':` <button class="btn sm" data-phhint="${i}" data-set='${JSON.stringify(set)}'>Cocher ce phénotype</button>`}</div>`;
 }
 function astGrid(iso,i){
  const g=G[iso.germ]; if(!g) return '';
@@ -1012,7 +1048,7 @@ function viewABG(){
    <div id="thumbs" class="thumbs">${PHOTO.thumbs.map(u=>`<img src="${u}" alt="photo">`).join('')}</div>
    <span id="photomsg" class="muted">${PHOTO.msg || (SAMPLE? 'Lecture automatique par Claude — vérifiez toujours la transcription.' : 'Lecture automatique directement sur le téléphone (aucun compte, la photo ne quitte pas l\'appareil ; 1er usage : ≈ 5 Mo à télécharger). Vérifiez toujours la transcription.')}</span>
  </div>
- <div id="isos">${AB.isolates.map((iso,i)=>`<div class="iso"><div class="isohead"><b>Isolat ${i+1}</b>${iso.src?` <span class="muted small">${esc(({photo:'📷 lu par Claude',ocr:'📷 lu sur l\'appareil'})[iso.src]||iso.src)}</span>`:''}<select data-germ="${i}">${germOptions(iso.germ)}</select><button class="x" data-del="${i}" title="Supprimer">✕</button></div>${iso.raw?`<div class="muted small">Lu sur la photo : « ${esc(iso.raw)} »</div>`:''}${phenoUI(iso,i)}${astGrid(iso,i)}</div>`).join('')}</div>
+ <div id="isos">${AB.isolates.map((iso,i)=>`<div class="iso"><div class="isohead"><b>Isolat ${i+1}</b>${iso.src?` <span class="muted small">${esc(({photo:'📷 lu par Claude',ocr:'📷 lu sur l\'appareil'})[iso.src]||iso.src)}</span>`:''}<select data-germ="${i}">${germOptions(iso.germ)}</select><button class="x" data-del="${i}" title="Supprimer">✕</button></div>${iso.raw?`<div class="muted small">Lu sur la photo : « ${esc(iso.raw)} »</div>`:''}${phenoUI(iso,i)}${phenoHint(iso,i)}${astGrid(iso,i)}</div>`).join('')}</div>
  <p><button class="btn" id="addiso">➕ Ajouter un isolat (saisie manuelle)</button> ${AB.isolates.length?'<button class="btn ghost" id="clearabg">Tout effacer</button>':''}</p>
  <h3>3. Propositions</h3>
  <div id="results">${renderResults()}</div>
@@ -1077,6 +1113,7 @@ function bindABG(root){
  $('#clearabg',root) && ($('#clearabg',root).onclick=()=>{ AB.isolates=[]; saveAB(); render(); });
  $$('[data-germ]',root).forEach(s=>s.onchange=()=>{ const i=+s.dataset.germ; AB.isolates[i].germ=s.value; saveAB(); render(); });
  $$('[data-del]',root).forEach(b=>b.onclick=()=>{ AB.isolates.splice(+b.dataset.del,1); saveAB(); render(); });
+ $$('[data-phhint]',root).forEach(b=>b.onclick=()=>{ const iso=AB.isolates[+b.dataset.phhint]; iso.ph=Object.assign({},iso.ph||{},JSON.parse(b.dataset.set)); saveAB(); keepScroll(render); });
  $$('[data-ast]',root).forEach(b=>b.onclick=()=>{ const [i,id,v]=b.dataset.ast.split(':'); const a=AB.isolates[+i].ast||(AB.isolates[+i].ast={}); if(v) a[id]=v; else delete a[id]; if(id==='cloxa' && G[AB.isolates[+i].germ] && G[AB.isolates[+i].germ].grp==='staph'){ AB.isolates[+i].ph=AB.isolates[+i].ph||{}; AB.isolates[+i].ph.mr = (v==='R'); } saveAB(); keepScroll(render); });
  $$('[data-ph]',root).forEach(c=>c.onchange=()=>{ const [i,k]=c.dataset.ph.split(':'); (AB.isolates[+i].ph=AB.isolates[+i].ph||{})[k]=c.checked; saveAB(); keepScroll(render); });
  $$('[data-phs]',root).forEach(c=>c.onchange=()=>{ const [i,k]=c.dataset.phs.split(':'); (AB.isolates[+i].ph=AB.isolates[+i].ph||{})[k]=c.value||null; saveAB(); keepScroll(render); });
@@ -1334,6 +1371,30 @@ function casfmGroups(q){
   out+=`<details class="sec eu-g" id="cs-g${i}"${q?' open':''}><summary><span class="ico">🧫</span>${esc(G.t)} <span class="muted small">(${G.classes.reduce((a,c)=>a+c.rows.length,0)} · p. ${G.p})</span></summary><div class="secbody">${r.html}<p class="small muted">Source : CA-SFM/EUCAST 2026 V1.0, chapitre 5, à partir de la p. ${G.p}.</p></div></details>`; });
  return out||'<p class="muted">Aucune molécule trouvée.</p>';
 }
+function casfmAnnexes(S){
+ const cc=x=>({S:'cs-s',SFP:'cs-sfp',R:'cs-rr','S/R':'cs-sr'})[x]||'';
+ const a5=S.a5? `<p class="small">Exemples de résultats bruts (catégorie et CMI en mg/L) et de ce que le laboratoire doit rendre (« interprétation ») pour chaque mécanisme. Utile pour reconnaître un mécanisme sur un antibiogramme et comprendre pourquoi une molécule « S » en brut est rendue R ou masquée.</p>`+
+  S.a5.b.map(B=>`<h3>${esc(B.t)}</h3><div class="tblwrap"><table class="tbl nostack cs-a5"><thead><tr><th></th>${S.a5.mol.map(m=>`<th class="eu-vh"><span>${esc(m)}</span></th>`).join('')}</tr></thead><tbody>
+  ${B.ph.map(p=>`<tr class="cs-a5h"><th colspan="${S.a5.mol.length+1}">${p.f?'Phénotype le plus fréquent':'Phénotype rare'}</th></tr>
+   <tr><th>Résultat brut</th>${p.c.map((x,i)=>`<td class="${cc(x)}">${esc(x)}<br><small>${esc(p.m[i])}</small></td>`).join('')}</tr>
+   <tr><th>Rendu</th>${p.i.map(x=>`<td class="${cc(x)}">${x==='x'?'<span class="muted" title="Non rendu au clinicien">masqué</span>':esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('')+
+  `<ul class="pts small">${S.a5.n.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'';
+ const a7=S.a7? `<h3>Ce que signifient les mentions du compte rendu</h3><div class="tblwrap"><table class="tbl"><tr><th>Situation</th><th>« S »</th><th>« I » (SFP)</th><th>« R »</th></tr>${S.a7.t2.map(r=>`<tr><td><b>${esc(r[0])}</b></td>${r[0]==='ZIT'?`<td colspan="3">${esc(r[1])}</td>`:r.slice(1).map(x=>`<td>${x?esc(x):'<span class="muted">–</span>'}</td>`).join('')}</tr>`).join('')}</table></div>
+  <h3>Couples antibiotique/bactérie à formulation particulière</h3>${S.a7.t1.map(([t,rows])=>`<h4>${esc(t)}</h4><div class="tblwrap"><table class="tbl"><tr><th>Bactéries</th><th>Antibiotique</th><th>Remarque</th></tr>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td class="small">${esc(r[2])}</td></tr>`).join('')}</table></div>`).join('')}
+  <ul class="pts small">${S.a7.n.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'';
+ const a3=S.a3? `<ul class="pts">${S.a3.txt.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><div class="tblwrap"><table class="tbl"><tr><th>Bactérie</th><th>Molécules d’intérêt à tester</th></tr>${S.a3.g.map(r=>`<tr><td><i>${esc(r.g)}</i></td><td>${esc(r.mol.join(', '))}</td></tr>`).join('')}</table></div><p class="small muted">Les nombres entre parenthèses renvoient aux remarques ci-dessus (Burkholderia, gentamicine). Source : CA-SFM 2026, annexe 3, tableau 1.</p>`:'';
+ const a6=S.a6? `<table class="tbl">${S.a6.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table><h3>Antibiogramme direct sur hémoculture positive (annexe 4)</h3><ul class="pts">${S.a4.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'';
+ const mnt=S.mnt? `<p class="small">Mycobactéries non tuberculeuses uniquement (le CA-SFM ne traite pas M. tuberculosis). Posologie d’amikacine particulière pour les MNT : voir l’onglet Posologies (annexe 9). Un résultat « résistant » n’est communiqué qu’après confirmation (répétition, test génotypique, CNR).</p>`+
+  S.mnt.map(g=>`<details class="sec eu-g"><summary><span class="ico">🧫</span><i>${esc(g.t)}</i> <span class="muted small">(p. ${g.p})</span></summary><div class="secbody">
+   <p><b>Quand faire l’antibiogramme :</b> ${esc(g.ind)}</p>
+   <p><b>Liste standard :</b> ${esc(g.std)}${g.comp?` · <b>Liste complémentaire</b>${g.compt&&g.compt!=='Liste complémentaire'?' '+esc(g.compt.replace(/^Liste complémentaire\s*/,'')):''} : ${esc(g.comp)}`:''}</p>
+   ${g.nat?`<p class="note small">${esc(g.nat)}</p>`:''}
+   <table class="tbl nostack cs-bpt"><thead><tr><th>Molécule</th><th>S ≤</th><th>R ></th><th>ZIT</th></tr></thead><tbody>${g.rows.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</tbody></table>
+   ${g.notes?`<p class="small muted">${esc(g.notes)}</p>`:''}
+   ${g.concl&&g.concl.length?`<h4>Conclusions proposées au laboratoire</h4><table class="tbl small">${g.concl.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td></tr>`).join('')}</table>`:''}
+  </div></details>`).join(''):'';
+ return {a5,a7,a3,a6,mnt};
+}
 function viewCASFM(){
  const S=window.CASFM; if(!S) return '<section class="card"><p>Données CA-SFM indisponibles.</p></section>';
  const docs=`<table class="tbl"><tr><th>Document</th><th>Version</th><th>Date</th><th>Dans l’appli</th></tr>${S.docs.map(d=>`<tr><td><a href="${esc(d[4])}" target="_blank" rel="noopener">${esc(d[0])}</a></td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td>${esc(d[3])}</td></tr>`).join('')}</table>
@@ -1351,6 +1412,7 @@ function viewCASFM(){
  <h3>Et la SPILF ?</h3><p>${esc(S.ext.spilf)}</p><h3>Et l’IDSA ?</h3><p>${esc(S.ext.idsa)}</p>`;
  const v=x=>x==null?'<span class="muted">–</span>':(x==='0,001'?'<span class="eu-nos">—</span>':esc(x));
  const afst=S.afst.map(G=>`<h3>${esc(G.t)}</h3>${G.n?`<p class="small">${esc(G.n)}</p>`:''}<table class="tbl nostack eu-bpt"><tr><th>Molécule</th><th>S ≤</th><th>R ></th><th>Précision</th></tr>${G.rows.map(r=>`<tr><td><b>${esc(r.a)}</b></td><td>${v(r.S)}</td><td>${v(r.R)}</td><td class="small">${esc([r.q,r.sp].filter(Boolean).join(' — '))}</td></tr>`).join('')}</table><p class="small muted">Source : EUCAST ${esc(G.src)}.</p>`).join('');
+ const AX=casfmAnnexes(S);
  return `<section class="card"><h2>🇫🇷 CA-SFM 2026 : résistances naturelles, concentrations critiques, posologies</h2>
  <p class="muted">Communiqué CA-SFM/EUCAST 2026 V1.0 (septembre 2026), en tableaux. Outil d’aide à la lecture : le compte rendu du laboratoire fait foi.</p>
  ${secs([
@@ -1358,8 +1420,13 @@ function viewCASFM(){
   {id:'cs-div', ico:'⚖️', t:'Divergences CA-SFM / EUCAST / SPILF / IDSA', html:divt, raw:true},
   {id:'cs-erp', ico:'🧬', t:'Résistances naturelles (chapitre 2)', html:`<p class="small muted">Chaque tableau défile dans son cadre : la ligne des antibiotiques reste affichée en haut et la colonne des espèces à gauche.</p><p class="small"><b>R</b> : résistance naturelle (antibiogramme inutile ; un résultat « sensible » doit faire vérifier l’identification ou le test). <b>r</b> : résistance naturelle de bas niveau.</p>${erp}`, raw:true},
   {id:'cs-bp', ico:'🎯', t:'Concentrations et diamètres critiques par espèce (chapitre 5)', html:legend, raw:true},
+  {id:'cs-lect', ico:'🔎', t:'Lecture interprétative des Enterobacterales : BLSE, céphalosporinase, carbapénémases (annexe 5)', html:AX.a5, raw:true},
+  {id:'cs-form', ico:'📝', t:'Formulation des résultats du compte rendu (annexe 7)', html:AX.a7, raw:true},
   {id:'cs-pk', ico:'📈', t:'Concentrations critiques PK/PD non liées à une espèce (chapitre 4)', html:`<p class="small">À utiliser seulement en l’absence de valeur spécifique de l’espèce (chapitre 5). CMI en mg/L.</p>${pk}`, raw:true},
   {id:'cs-dos', ico:'💊', t:'Posologies standard et fortes posologies (annexe 9, SPILF/SFPT/CA-SFM)', html:`<p class="small">Adulte de poids normal, sans insuffisance rénale ni hépatique. Posologie standard pour les souches « S », forte posologie pour les souches « SFP ». En cas de choc septique, neutropénie, endocardite, infection du SNC ou ostéo-articulaire ou sur matériel, les fortes posologies sont une base à ajuster (suivi thérapeutique pharmacologique).</p>${dos}`, raw:true},
+  {id:'cs-nocc', ico:'❔', t:'Antibiogramme en l’absence de concentration critique : germes rares (annexe 3)', html:AX.a3, raw:true},
+  {id:'cs-epc', ico:'🟣', t:'Criblage des carbapénémases (annexe 6) et antibiogramme direct sur hémoculture (annexe 4)', html:AX.a6, raw:true},
+  {id:'cs-mnt', ico:'🦠', t:'Mycobactéries non tuberculeuses : antibiogramme et conclusions', html:AX.mnt, raw:true},
   {id:'cs-afst', ico:'🍄', t:'Antifongiques (EUCAST, non couverts par le CA-SFM)', html:afst, raw:true}
  ])}
  <h3>Références</h3>${refList(['casfm26','casfm_eucast25','eucast26','eucast_afst26','spilf_perf25','idsa_amr26'])}</section>`;

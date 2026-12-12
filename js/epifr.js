@@ -119,3 +119,11 @@ window.EPIFR = {
  }
 };
 ['ecloacae','kaerogenes','cfreundii','hafnia','serratia','morganella','pmirabilis'].forEach(k=>{ window.EPIFR.germ[k]=window.EPIFR.germ._entero; });
+
+/* EPC 2025 (Santé publique France, BEH 17/11/2026) — ajouté aux entérobactéries */
+(function(){ const E=window.EPIFR.germ, b={t:'Entérobactéries productrices de carbapénémase (EPC), établissements de santé, France 2025 — répartition des types (n = 2 833)', ref:'beh_epc26',
+  rows:[['OXA-48-like','39,3'],['NDM','20,0'],['VIM','4,5'],['KPC','1,9'],['IMP','0,1'],['Autre, multiple ou non typée','34,3']],
+  note:'Parmi les EPC typées, ≈ 37 % sont des métallo-β-lactamases (NDM, VIM, IMP), sur lesquelles la ceftazidime-avibactam est inactive. Densité d\'incidence hospitalière 0,041/1 000 JH en 2025 (0,013 en 2020, ×3,2) ; la plus élevée en réanimation (0,312/1 000 JH). Espèces à l\'hôpital : K. pneumoniae 33 %, E. coli 26 %, E. cloacae complex 19 %, C. freundii 11 %. En ville (n = 799, urines à 99 %) : OXA-48-like 77,6 %, NDM 15,1 %.'};
+  ['ecoli','kpneu','_entero'].forEach(k=>{ if(E[k]) E[k].push(b); });
+  if(E.cfreundii && E.cfreundii!==E._entero) E.cfreundii.push(b);
+})();
