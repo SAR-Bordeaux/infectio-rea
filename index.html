@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>/* Thème clair/sombre/auto commun aux applis SAR Bordeaux (clé sar_theme) */(function(){try{var t=localStorage.getItem("sar_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Infectio Réa — anti-infectieux, germes, antibiogramme</title>
@@ -19,11 +20,10 @@
 :root{
  --bg:#f5f7f8; --card:#ffffff; --ink:#15212b; --muted:#5d6b76; --line:#dde3e7;
  --pri:#0e6670; --pri2:#e3f1f2; --ok:#1d7a46; --okbg:#e5f4ea; --warn:#9a5a00; --warnbg:#fff4e0; --danger:#b42318; --dangerbg:#fdecea;
- --fr:#1f4fa3; --eu:#5a3fa0; --us:#7a5a1a; --radius:12px;
+ --fr:#1f4fa3; --eu:#5a3fa0; --us:#7a5a1a; --radius:12px; --onpri:#fff; color-scheme:light dark;
 }
-@media (prefers-color-scheme: dark){
- :root{ --bg:#0f1519; --card:#172026; --ink:#e7edf0; --muted:#97a6b0; --line:#2a363e; --pri:#4fb3bb; --pri2:#18343a; --ok:#5cc58b; --okbg:#173023; --warn:#f0b357; --warnbg:#33270f; --danger:#ff8a80; --dangerbg:#3a1b19; --fr:#8fb1f0; --eu:#b9a5f0; --us:#e0c27c; }
-}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#0f1519; --card:#172026; --ink:#e7edf0; --muted:#97a6b0; --line:#2a363e; --pri:#4fb3bb; --pri2:#18343a; --ok:#5cc58b; --okbg:#173023; --warn:#f0b357; --warnbg:#33270f; --danger:#ff8a80; --dangerbg:#3a1b19; --fr:#8fb1f0; --eu:#b9a5f0; --us:#e0c27c;  --onpri:#0b1a1d;} }
+:root[data-theme="dark"]{ --bg:#0f1519; --card:#172026; --ink:#e7edf0; --muted:#97a6b0; --line:#2a363e; --pri:#4fb3bb; --pri2:#18343a; --ok:#5cc58b; --okbg:#173023; --warn:#f0b357; --warnbg:#33270f; --danger:#ff8a80; --dangerbg:#3a1b19; --fr:#8fb1f0; --eu:#b9a5f0; --us:#e0c27c;  --onpri:#0b1a1d;}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--pri)}
@@ -58,16 +58,16 @@ small,.small{font-size:12.5px} .muted{color:var(--muted)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;background:transparent;color:var(--ink);padding:7px 11px;font:inherit;cursor:pointer;border-right:1px solid var(--line)}
 .seg button:last-child{border-right:0}
-.seg button.on{background:var(--pri);color:#fff}
-.subtabs{display:flex;flex-wrap:wrap;margin-bottom:12px} .subtabs a{flex:1 1 auto;text-align:center;text-decoration:none;color:var(--ink);padding:8px 10px;border-right:1px solid var(--line)} .subtabs a:last-child{border-right:0} .subtabs a.on{background:var(--pri);color:#fff}
+.seg button.on{background:var(--pri);color:var(--onpri)}
+.subtabs{display:flex;flex-wrap:wrap;margin-bottom:12px} .subtabs a{flex:1 1 auto;text-align:center;text-decoration:none;color:var(--ink);padding:8px 10px;border-right:1px solid var(--line)} .subtabs a:last-child{border-right:0} .subtabs a.on{background:var(--pri);color:var(--onpri)}
 .transv{margin:8px 0 4px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;font-size:.95em;line-height:1.7}
 .seg.sm button{padding:3px 8px;font-size:12.5px;min-width:36px}
 .seg.sm button.on.vS{background:var(--ok)} .seg.sm button.on.vSFP{background:var(--warn)} .seg.sm button.on.vR{background:var(--danger)} .seg.sm button.on.v0{background:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer}
-.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chip.on{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
 .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 13px;font:inherit;cursor:pointer;text-decoration:none}
-.btn.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
 .btn.ghost{background:transparent}
 .photo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}
 .photo.off .btn.primary{opacity:.55}
@@ -89,7 +89,7 @@ details.opt{border:1px solid var(--line);border-radius:10px;padding:8px 12px;mar
 details.opt.best{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
 details.opt summary{cursor:pointer;list-style:none}
 details.opt summary::-webkit-details-marker{display:none}
-.rank{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pri);color:#fff;font-size:13px;font-weight:700;margin-right:4px}
+.rank{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pri);color:var(--onpri);font-size:13px;font-weight:700;margin-right:4px}
 .best .rank{background:var(--ok)}
 .rationale{margin:6px 0;font-size:14px}
 .pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;margin:2px 2px;border:1px solid var(--line);text-decoration:none;color:var(--ink)}
@@ -201,7 +201,7 @@ ul.pts.auto li{margin:3px 0} ul.pts.pts2{margin:.15em 0 .3em;padding-left:1.1em}
 .dangerbox{background:var(--dangerbg);border-left:4px solid var(--danger);border-radius:8px;padding:9px 11px;margin:7px 0}
 .okbox{background:var(--okbg);border-left:4px solid var(--ok);border-radius:8px;padding:9px 11px;margin:7px 0}
 .warnbox{border-left:4px solid var(--warn)}
-#updbar{position:fixed;left:10px;right:10px;bottom:12px;z-index:50;background:var(--pri);color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.25)} #updbar button{margin-left:auto;background:#fff;color:var(--pri);border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:700}
+#updbar{position:fixed;left:10px;right:10px;bottom:12px;z-index:50;background:var(--pri);color:var(--onpri);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.25)} #updbar button{margin-left:auto;background:#fff;color:var(--pri);border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:700}
 .biogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px} .biogrid label{display:flex;flex-direction:column;gap:3px;font-size:13.5px} .biogrid label>span{min-height:2.4em} .biogrid .span2{grid-column:1/-1}
 @media (max-width:640px){ .biogrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .biogrid input,.biogrid select{width:100%;box-sizing:border-box;min-width:0}
@@ -255,30 +255,30 @@ table.eu-erp td:first-child{width:34px}
  <div class="brand-badge" title="CHU de Bordeaux"><img src="chu-bordeaux.jpg" alt="Logo CHU de Bordeaux"></div>
  <div class="brand-badge" title="Infectio Réa"><img src="icon-192.png" alt="Logo Infectio Réa"></div>
 </div>
-<footer>Aide à la décision pour cliniciens de réanimation — ne remplace ni l'avis infectiologique/pharmacologique, ni les protocoles locaux, ni les RCP. Posologies pour l'adulte. Références : SFAR/SRLF, SPILF/HAS, CA-SFM 2026, ePOPI, GPR, abxbmi, ESCMID, EUCAST 2026 v16.1, IDSA (onglets CA-SFM et Références). Version 1.50 du 15/12/2026 · <a href="#" id="forceupd">🔄 Mettre à jour</a>.</footer>
-<script src="js/refs.js?v=1.50"></script>
-<script src="js/glossary.js?v=1.50"></script>
-<script src="js/drugs_ab.js?v=1.50"></script>
-<script src="js/drugs_af_av.js?v=1.50"></script>
-<script src="js/germs.js?v=1.50"></script>
-<script src="js/patho.js?v=1.50"></script>
-<script src="js/exams.js?v=1.50"></script>
-<script src="js/abp.js?v=1.50"></script>
-<script src="js/bio.js?v=1.50"></script>
-<script src="js/ocr.js?v=1.50"></script>
-<script src="js/pays.js?v=1.50"></script>
-<script src="js/hier.js?v=1.50"></script>
-<script src="js/nar.js?v=1.50"></script>
-<script src="js/epifr.js?v=1.50"></script>
-<script src="js/annexe.js?v=1.50"></script>
-<script src="js/surv.js?v=1.50"></script>
-<script src="js/fdr.js?v=1.50"></script>
-<script src="js/pharmaco.js?v=1.50"></script>
-<script src="js/hygiene.js?v=1.50"></script>
-<script src="js/vaccins.js?v=1.50"></script>
-<script src="js/casfm.js?v=1.50"></script>
-<script src="js/engine.js?v=1.50"></script>
-<script src="js/app.js?v=1.50"></script>
+<footer>Aide à la décision pour cliniciens de réanimation — ne remplace ni l'avis infectiologique/pharmacologique, ni les protocoles locaux, ni les RCP. Posologies pour l'adulte. Références : SFAR/SRLF, SPILF/HAS, CA-SFM 2026, ePOPI, GPR, abxbmi, ESCMID, EUCAST 2026 v16.1, IDSA (onglets CA-SFM et Références). Version 1.51 du 15/12/2026 · <a href="#" id="forceupd">🔄 Mettre à jour</a> · <a href="#" class="sar-theme">🌓 Thème : Auto</a>.</footer>
+<script src="js/refs.js?v=1.51"></script>
+<script src="js/glossary.js?v=1.51"></script>
+<script src="js/drugs_ab.js?v=1.51"></script>
+<script src="js/drugs_af_av.js?v=1.51"></script>
+<script src="js/germs.js?v=1.51"></script>
+<script src="js/patho.js?v=1.51"></script>
+<script src="js/exams.js?v=1.51"></script>
+<script src="js/abp.js?v=1.51"></script>
+<script src="js/bio.js?v=1.51"></script>
+<script src="js/ocr.js?v=1.51"></script>
+<script src="js/pays.js?v=1.51"></script>
+<script src="js/hier.js?v=1.51"></script>
+<script src="js/nar.js?v=1.51"></script>
+<script src="js/epifr.js?v=1.51"></script>
+<script src="js/annexe.js?v=1.51"></script>
+<script src="js/surv.js?v=1.51"></script>
+<script src="js/fdr.js?v=1.51"></script>
+<script src="js/pharmaco.js?v=1.51"></script>
+<script src="js/hygiene.js?v=1.51"></script>
+<script src="js/vaccins.js?v=1.51"></script>
+<script src="js/casfm.js?v=1.51"></script>
+<script src="js/engine.js?v=1.51"></script>
+<script src="js/app.js?v=1.51"></script>
 <!-- Portail SAR Bordeaux : bouton « Portail » (visible si l'appli a été ouverte depuis le portail) -->
 <script>
 (function(){
@@ -307,5 +307,26 @@ table.eu-erp td:first-child{width:34px}
 })();
 </script>
 <script>/* Mode hors ligne */ if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }</script>
+<!-- Sélecteur de thème (auto → clair → sombre), mémorisé pour toutes les applis du portail -->
+<script>
+(function(){
+  var L={auto:'Auto',light:'Clair',dark:'Sombre'}, I={auto:'🌓',light:'☀️',dark:'🌙'};
+  function cur(){ try{ var t=localStorage.getItem('sar_theme'); return (t==='light'||t==='dark')?t:'auto'; }catch(e){ return 'auto'; } }
+  function label(){ var t=cur(), s=I[t]+' Thème : '+L[t];
+    document.querySelectorAll('.sar-theme').forEach(function(a){ if(a.textContent!==s){ a.textContent=s; a.title='Changer de thème : auto (selon le téléphone) → clair → sombre'; } }); }
+  function apply(t){ var d=document.documentElement; if(t==='auto') d.removeAttribute('data-theme'); else d.setAttribute('data-theme',t);
+    try{ if(t==='auto') localStorage.removeItem('sar_theme'); else localStorage.setItem('sar_theme',t); }catch(e){}
+    label(); }
+  function init(){
+    document.querySelectorAll('.sar-maj, #forceupd').forEach(function(m){ var p=m.parentNode; if(!p || p.querySelector('.sar-theme')) return;
+      var a=document.createElement('a'); a.href='#'; a.className='sar-theme'; p.insertBefore(a,m.nextSibling); p.insertBefore(document.createTextNode(' · '),a); });
+    label();
+    try{ new MutationObserver(function(){ label(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  }
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('.sar-theme'); if(!a) return; e.preventDefault(); var t=cur(); apply(t==='auto'?'light':t==='light'?'dark':'auto'); });
+  window.addEventListener('storage',function(e){ if(e.key==='sar_theme') apply(cur()); });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
 </body>
 </html>
